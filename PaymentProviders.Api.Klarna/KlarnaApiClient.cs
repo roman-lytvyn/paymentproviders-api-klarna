@@ -25,6 +25,7 @@ public sealed partial class KlarnaApiClient
 		var transportHandler = innerHandler ?? new HttpClientHandler();
 		var handler = logger != null ? new HttpLoggingHandler(logger, transportHandler) : transportHandler;
 		var httpClient = new HttpClient(handler) { BaseAddress = Address(settings.Environment, settings.Region) };
+		httpClient.DefaultRequestHeaders.UserAgent.Add(new System.Net.Http.Headers.ProductInfoHeaderValue("PaymentProviders.Api.Klarna", typeof(KlarnaApiClient).Assembly.GetName().Version?.ToString(3)));
 		var credentials = string.IsNullOrWhiteSpace(settings.Username)
 			? settings.ApiKey
 			: Convert.ToBase64String(Encoding.UTF8.GetBytes($"{settings.Username}:{settings.ApiKey}"));
