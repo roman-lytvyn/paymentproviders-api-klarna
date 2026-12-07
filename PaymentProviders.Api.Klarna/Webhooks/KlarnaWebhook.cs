@@ -12,7 +12,7 @@ public class KlarnaWebhook
 
 	/// <summary>Everything the webhook carries besides <see cref="Metadata"/>.</summary>
 	[JsonExtensionData]
-	public IDictionary<string, JToken> Data { get; set; } = new Dictionary<string, JToken>();
+	public IDictionary<string, dynamic> Data { get; set; } = new Dictionary<string, dynamic>();
 
 	/// <summary>Reads the body of a webhook. Returns <c>null</c> when it is not a webhook with metadata.</summary>
 	public static KlarnaWebhook? Parse(string? body)
