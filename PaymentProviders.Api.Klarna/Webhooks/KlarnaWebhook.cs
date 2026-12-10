@@ -1,33 +1,20 @@
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
-using PaymentProviders.Api.Klarna.Transport;
+using PaymentProviders.Api.Klarna.Models;
 
 namespace PaymentProviders.Api.Klarna.Webhooks;
 
 /// <summary>A webhook of the disputes API.</summary>
+[JsonConverter(typeof(KlarnaWebhookConverter))]
 public class KlarnaWebhook
 {
+	/// <summary>What the webhook is about.</summary>
 	[JsonProperty("metadata")]
 	public KlarnaWebhookMetadata? Metadata { get; set; }
 
-	/// <summary>Everything the webhook carries besides <see cref="Metadata"/>.</summary>
-	[JsonExtensionData]
-	public IDictionary<string, dynamic> Data { get; set; } = new Dictionary<string, dynamic>();
+	/// <summary>The dispute of a webhook whose event type is one of <see cref="KlarnaDisputeEvents"/>.</summary>
+	[JsonProperty("payload")]
+	public PaymentDisputeBody? Dispute { get; set; }
 
-	/// <summary>Reads the body of a webhook. Returns <c>null</c> when it is not a webhook with metadata.</summary>
-	public static KlarnaWebhook? Parse(string? body)
-	{
-		if (string.IsNullOrWhiteSpace(body))
-			return null;
-
-		try
-		{
-			var webhook = JsonConvert.DeserializeObject<KlarnaWebhook>(body!, KlarnaTransport.JsonSettings);
-			return webhook?.Metadata?.EventType == null ? null : webhook;
-		}
-		catch (JsonException)
-		{
-			return null;
-		}
-	}
+	/// <summary>The payload of any other webhook.</summary>
+	public Dictionary<string, dynamic>? Other { get; set; }
 }

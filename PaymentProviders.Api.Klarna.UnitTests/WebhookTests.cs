@@ -1,4 +1,5 @@
 using System.Net;
+using PaymentProviders.Api.Klarna.Models;
 using PaymentProviders.Api.Klarna.Webhooks;
 
 namespace PaymentProviders.Api.Klarna.UnitTests;
@@ -23,16 +24,18 @@ public class WebhookTests
 	[Test]
 	public void Webhook_is_read()
 	{
-		var webhook = KlarnaWebhook.Parse(
+		var webhook = KlarnaWebhookReader.Parse(
 			"{\"metadata\":{\"event_type\":\"payment.dispute.state-change.initiated\",\"event_id\":\"event-1\",\"event_version\":\"v1\"," +
 			"\"occurred_at\":\"2026-01-01T00:00:00Z\",\"webhook_id\":\"webhook-1\",\"merchant_id\":\"merchant-1\",\"live\":false}," +
-			"\"payload\":{\"id\":\"dispute-1\"}}");
+			"\"payload\":{\"payment_dispute_id\":\"dispute-1\",\"state\":\"INITIATED\"}}");
 
 		Assert.That(webhook, Is.Not.Null);
 		Assert.That(webhook!.Metadata!.EventType, Is.EqualTo(KlarnaDisputeEvents.Initiated));
 		Assert.That(webhook.Metadata.OccurredAt, Is.EqualTo("2026-01-01T00:00:00Z"));
 		Assert.That(webhook.Metadata.Live, Is.False);
-		Assert.That((string?)webhook.Data["payload"]["id"], Is.EqualTo("dispute-1"));
+		Assert.That(webhook.Dispute!.PaymentDisputeId, Is.EqualTo("dispute-1"));
+		Assert.That(webhook.Dispute.State, Is.EqualTo(PaymentDisputeState.Initiated));
+		Assert.That(webhook.Other, Is.Null);
 	}
 
 	[TestCase(null)]
@@ -41,5 +44,14 @@ public class WebhookTests
 	[TestCase("[1]")]
 	[TestCase("{\"order_id\":\"order-1\"}")]
 	public void Anything_else_is_not_a_webhook(string? body) =>
-		Assert.That(KlarnaWebhook.Parse(body), Is.Null);
+		Assert.That(KlarnaWebhookReader.Parse(body), Is.Null);
+
+	[Test]
+	public void Other_events_keep_their_payload()
+	{
+		var webhook = KlarnaWebhookReader.Parse("{\"metadata\":{\"event_type\":\"order.updated\"},\"payload\":{\"id\":\"order-1\"}}");
+
+		Assert.That(webhook!.Dispute, Is.Null);
+		Assert.That((string?)webhook.Other!["id"], Is.EqualTo("order-1"));
+	}
 }

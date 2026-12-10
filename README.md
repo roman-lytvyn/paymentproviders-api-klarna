@@ -2,6 +2,7 @@
 
 [![pipeline status](https://img.shields.io/gitlab/pipeline-status/payments%2Fapi%2Fklarna?gitlab_url=https%3A%2F%2Fgit.lytvyn.org&branch=main)](https://git.lytvyn.org/payments/api/klarna/-/pipelines)
 [![coverage](https://img.shields.io/gitlab/pipeline-coverage/payments%2Fapi%2Fklarna?gitlab_url=https%3A%2F%2Fgit.lytvyn.org&branch=main)](https://git.lytvyn.org/payments/api/klarna/-/pipelines)
+[![endpoints](https://img.shields.io/endpoint?url=https%3A%2F%2Fgit.lytvyn.org%2Fapi%2Fv4%2Fprojects%2Fpayments%252Fapi%252Fklarna%2Fjobs%2Fartifacts%2Fmain%2Fraw%2FTestResults%2Fendpoints.json%3Fjob%3Dintegration-tests)](https://git.lytvyn.org/payments/api/klarna/-/jobs/artifacts/main/raw/TestResults/endpoints.txt?job=integration-tests)
 [![NuGet version](https://img.shields.io/nuget/v/PaymentProviders.Api.Klarna)](https://www.nuget.org/packages/PaymentProviders.Api.Klarna)
 [![NuGet downloads](https://img.shields.io/nuget/dt/PaymentProviders.Api.Klarna)](https://www.nuget.org/packages/PaymentProviders.Api.Klarna)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://git.lytvyn.org/payments/api/klarna/-/blob/main/LICENSE)
@@ -204,11 +205,12 @@ app.MapPost("/klarna/disputes", async (HttpRequest request) =>
     if (!KlarnaCallbackSources.Contains(request.HttpContext.Connection.RemoteIpAddress, KlarnaEnvironment.Playground))
         return Results.Unauthorized();
 
-    var webhook = KlarnaWebhook.Parse(await new StreamReader(request.Body).ReadToEndAsync());
+    var webhook = KlarnaWebhookReader.Parse(await new StreamReader(request.Body).ReadToEndAsync());
 
     if (webhook?.Metadata!.EventType == KlarnaDisputeEvents.Initiated)
     {
-        // read the dispute with klarna.Disputes.GetAsync and handle it
+        // webhook.Dispute holds the dispute as the webhook carried it; read the current state
+        // with klarna.Disputes.GetAsync(webhook.Dispute.PaymentDisputeId) and handle it
     }
 
     return Results.Ok();
@@ -252,6 +254,22 @@ The unit tests need no Klarna account:
 ```
 dotnet test PaymentProviders.Api.Klarna.UnitTests
 ```
+
+The integration tests call the Klarna playground with the credentials of a playground account. Provide them through
+the `KLARNA_API_KEY` (and, when Klarna issued one, `KLARNA_USERNAME`) environment variables, or a JSON file with
+`apiKey` and `username` members named by `KLARNA_KEY_FILE`, and run:
+
+```
+dotnet test PaymentProviders.Api.Klarna.IntegrationTests
+```
+
+Without a key these tests are skipped. Klarna is told its webhook address outside the API, so the webhook test
+additionally needs `WEBHOOK_INBOX_URL`, `WEBHOOK_INBOX_TOKEN` and `KLARNA_WEBHOOK_CHANNEL` (the last part of the address
+Klarna sends to), and waits for a real dispute webhook.
+
+A run also writes `endpoints.txt` next to the test assembly: every endpoint of the client, marked as successful, as
+refused or not callable with the reason listed in `SandboxLimits.cs`, or as pending. The pipeline fails on an endpoint
+with neither a successful call nor a reason.
 
 ## License
 

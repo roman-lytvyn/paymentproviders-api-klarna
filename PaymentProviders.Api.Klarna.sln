@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PaymentProviders.Api.Klarna
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PaymentProviders.Api.Klarna.UnitTests", "PaymentProviders.Api.Klarna.UnitTests\PaymentProviders.Api.Klarna.UnitTests.csproj", "{1F36D545-EEAA-5E1D-BB02-CCA8BAC31C13}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PaymentProviders.Api.Klarna.IntegrationTests", "PaymentProviders.Api.Klarna.IntegrationTests\PaymentProviders.Api.Klarna.IntegrationTests.csproj", "{631172E2-819D-4F5C-9727-D6ADF2C18C6B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -41,6 +43,18 @@ Global
 		{1F36D545-EEAA-5E1D-BB02-CCA8BAC31C13}.Release|x64.Build.0 = Release|Any CPU
 		{1F36D545-EEAA-5E1D-BB02-CCA8BAC31C13}.Release|x86.ActiveCfg = Release|Any CPU
 		{1F36D545-EEAA-5E1D-BB02-CCA8BAC31C13}.Release|x86.Build.0 = Release|Any CPU
+		{631172E2-819D-4F5C-9727-D6ADF2C18C6B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{631172E2-819D-4F5C-9727-D6ADF2C18C6B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{631172E2-819D-4F5C-9727-D6ADF2C18C6B}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{631172E2-819D-4F5C-9727-D6ADF2C18C6B}.Debug|x64.Build.0 = Debug|Any CPU
+		{631172E2-819D-4F5C-9727-D6ADF2C18C6B}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{631172E2-819D-4F5C-9727-D6ADF2C18C6B}.Debug|x86.Build.0 = Debug|Any CPU
+		{631172E2-819D-4F5C-9727-D6ADF2C18C6B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{631172E2-819D-4F5C-9727-D6ADF2C18C6B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{631172E2-819D-4F5C-9727-D6ADF2C18C6B}.Release|x64.ActiveCfg = Release|Any CPU
+		{631172E2-819D-4F5C-9727-D6ADF2C18C6B}.Release|x64.Build.0 = Release|Any CPU
+		{631172E2-819D-4F5C-9727-D6ADF2C18C6B}.Release|x86.ActiveCfg = Release|Any CPU
+		{631172E2-819D-4F5C-9727-D6ADF2C18C6B}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
