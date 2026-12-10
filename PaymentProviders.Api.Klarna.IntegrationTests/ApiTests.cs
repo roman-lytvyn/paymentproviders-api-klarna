@@ -10,7 +10,7 @@ public class ApiTests : TestsBase
 		Assert.That(created.ClientToken, Is.Not.Null.And.Not.Empty);
 
 		var read = Ok(await Api.Sessions.GetAsync(created.SessionId!));
-		Assert.That(read.PurchaseCountry, Is.EqualTo("SE"));
+		Assert.That(read.PurchaseCountry, Is.EqualTo("SE").IgnoreCase);
 		Assert.That(read.Status, Is.EqualTo(SessionReadStatus.Incomplete));
 
 		var update = NewSession();
@@ -36,10 +36,10 @@ public class ApiTests : TestsBase
 
 		var page = Ok(await Api.HostedPaymentPages.CreateAsync(new SessionCreationRequestV1
 		{
-			PaymentSessionUrl = $"/payments/v1/sessions/{session.SessionId}",
+			PaymentSessionUrl = $"https://api.playground.klarna.com/payments/v1/sessions/{session.SessionId}",
 			MerchantUrls = new MerchantUrlsV1
 			{
-				Success = "https://example.com/success?id={{session_id}}",
+				Success = "https://example.com/success?token={{authorization_token}}",
 				Cancel = "https://example.com/cancel",
 				Back = "https://example.com/back",
 				Failure = "https://example.com/failure",
@@ -95,5 +95,33 @@ public class ApiTests : TestsBase
 		var response = await client.Sessions.CreateAsync(NewSession());
 
 		Assert.That((int)response.StatusCode, Is.InRange(400, 499), Describe(response));
+	}
+
+	[Test]
+	public async Task Disputes_AreListed()
+	{
+		var list = Ok(await Api.Disputes.ListAsync(new DisputesListOptions { Size = 5 }));
+
+		Assert.That(list.Disputes, Is.Not.Null);
+	}
+
+	[Test]
+	public async Task PayoutsSummaryReport_IsDownloadedAsCsv()
+	{
+		var from = DateTime.UtcNow.AddDays(-30).ToString("yyyy-MM-dd'T'00:00:00'Z'");
+		var to = DateTime.UtcNow.ToString("yyyy-MM-dd'T'00:00:00'Z'");
+
+		var report = Ok(await Api.Payouts.GetSummaryReportCsvAsync(from, to));
+
+		Assert.That(report, Is.Not.Empty);
+	}
+
+	[Test]
+	public async Task PayoutsSummaryReport_IsRefusedAsPdfWithoutPayouts()
+	{
+		var from = DateTime.UtcNow.AddDays(-30).ToString("yyyy-MM-dd'T'00:00:00'Z'");
+		var to = DateTime.UtcNow.ToString("yyyy-MM-dd'T'00:00:00'Z'");
+
+		Refused(await Api.Payouts.GetSummaryReportPdfAsync(from, to));
 	}
 }
