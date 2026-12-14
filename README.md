@@ -8,7 +8,7 @@
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://git.lytvyn.org/payments/api/klarna/-/blob/main/LICENSE)
 
 A typed client for the [Klarna APIs](https://docs.klarna.com): payment sessions, authorizations, hosted payment pages,
-customer tokens, orders, captures, refunds, disputes, payouts, settlement reports and card settlements.
+customer tokens, orders, captures, refunds, disputes, payouts, settlement reports, card settlements and webhook registration (Notifications API).
 
 - **One API key.** Give it your key, the environment and the region.
 - **No exceptions for API errors.** Every call returns a response that holds either the result or Klarna's error.
@@ -55,6 +55,9 @@ var live = KlarnaApiClient.Create(apiKey, KlarnaEnvironment.Live, KlarnaRegion.N
 ```
 
 If your credentials come with a username, set `KlarnaApiSettings.Username` as well.
+
+The Notifications API (`klarna.Notifications`) is global: it uses `api-global.test.klarna.com` in the playground and
+`api-global.klarna.com` in production, whatever the region, with the same credentials.
 
 ## Common tasks
 
@@ -193,13 +196,65 @@ var klarna = new KlarnaApiClient(new KlarnaApiSettings
 
 ## Webhooks
 
-Klarna documents [no signature](https://docs.klarna.com/acquirer/klarna/get-started/integration-resilience/callbacks/)
-for its callbacks, only the addresses they come from. Check the sender, then read the state through the API before you
-act on it:
+### Register a webhook
+
+Webhooks are registered through the API, not the Klarna Partner Portal. Create a signing key (its secret is shown only
+once, so store it), then register the address Klarna delivers to:
 
 ```csharp
+using PaymentProviders.Api.Klarna.Models;
 using PaymentProviders.Api.Klarna.Webhooks;
 
+var key = (await klarna.Notifications.CreateSigningKeyAsync()).Value!;   // keep key.Key, Klarna cannot show it again
+
+var webhook = await klarna.Notifications.CreateWebhookAsync(new NotificationWebhookCreate
+{
+    Url = "https://example.com/klarna/webhook",
+    EventTypes = new List<string> { KlarnaPaymentRequestEvents.All },   // or exact event types
+    SigningKeyId = key.SigningKeyId!
+});
+```
+
+`ListWebhooksAsync`, `GetWebhookAsync`, `UpdateWebhookAsync` (for example to disable one) and `DeleteWebhookAsync`
+manage webhooks, and `ListSigningKeysAsync`, `GetSigningKeyAsync` and `DeleteSigningKeyAsync` manage keys.
+In the playground, `SimulateWebhookAsync(webhookId, eventType)` makes Klarna deliver a sample of any event type the
+webhook subscribes to, and returns the sample.
+
+### Receive a webhook
+
+Klarna signs the raw body with HMAC-SHA256 and the secret of the signing key, and sends the hex digest in the
+`Klarna-Signature` header (the key in `Klarna-Signing-Key-Id`). Verify the body exactly as received, then read it:
+
+```csharp
+app.MapPost("/klarna/webhook", async (HttpRequest request) =>
+{
+    using var buffer = new MemoryStream();
+    await request.Body.CopyToAsync(buffer);
+    var body = buffer.ToArray();
+
+    if (!KlarnaWebhookSignature.IsValid(signingKey, body, request.Headers[KlarnaWebhookSignature.SignatureHeader]))
+        return Results.Unauthorized();
+
+    var webhook = KlarnaWebhookReader.Parse(Encoding.UTF8.GetString(body));
+
+    if (webhook?.Metadata!.EventType == KlarnaPaymentRequestEvents.Completed)
+    {
+        // webhook.PaymentRequest holds the payment request: Amount, Currency, PaymentToken, ...
+    }
+
+    return Results.Ok();
+});
+```
+
+`KlarnaWebhookReader.Parse` fills `Dispute` for `payment.dispute.*` events, `PaymentRequest` for
+`payment.request.*` events and `Other` (the raw payload) for every other event.
+
+### Callbacks without a signature
+
+The disputes callbacks that Klarna's technical contact turns on carry no signature, only a documented set of sender
+addresses. Check the sender, then read the state through the API before you act on it:
+
+```csharp
 app.MapPost("/klarna/disputes", async (HttpRequest request) =>
 {
     if (!KlarnaCallbackSources.Contains(request.HttpContext.Connection.RemoteIpAddress, KlarnaEnvironment.Playground))
@@ -221,7 +276,7 @@ Behind a proxy, the address of the connection is the proxy's: take the sender fr
 you trust.
 
 [Dispute webhooks](https://docs.klarna.com/acquirer/klarna/after-payments/disputes/disputes-management-v4/api-integration/)
-are turned on by your technical contact at Klarna.
+of the disputes API are turned on by your technical contact at Klarna.
 
 ## Logging
 
@@ -263,9 +318,13 @@ the `KLARNA_API_KEY` (and, when Klarna issued one, `KLARNA_USERNAME`) environmen
 dotnet test PaymentProviders.Api.Klarna.IntegrationTests
 ```
 
-Without a key these tests are skipped. Klarna is told its webhook address outside the API, so the webhook test
-additionally needs `WEBHOOK_INBOX_URL`, `WEBHOOK_INBOX_TOKEN` and `KLARNA_WEBHOOK_CHANNEL` (the last part of the address
-Klarna sends to), and waits for a real dispute webhook.
+Without a key these tests are skipped. The webhook delivery tests also need a public address Klarna can deliver to:
+`WEBHOOK_INBOX_URL` and `WEBHOOK_INBOX_TOKEN` name an inbox that accepts requests at `{url}/{channel}` and streams them
+to the token's holder. One test registers a temporary webhook for every event type the playground accepts, makes Klarna
+send a sample of each with the simulate endpoint, checks the signature of what arrives and reads it, then deletes the
+webhook and the key. The tests that cover an already registered webhook also need `KLARNA_WEBHOOK_CHANNEL` (the channel
+it delivers to), `KLARNA_WEBHOOK_SIGNING_KEY_ID` and `KLARNA_WEBHOOK_SECRET`, or the `webhookChannel`,
+`webhookSigningKeyId` and `webhookSecret` members of the key file.
 
 A run also writes `endpoints.txt` next to the test assembly: every endpoint of the client, marked as successful, as
 refused or not callable with the reason listed in `SandboxLimits.cs`, or as pending. The pipeline fails on an endpoint

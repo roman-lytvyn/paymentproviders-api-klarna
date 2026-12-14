@@ -6,7 +6,8 @@ namespace PaymentProviders.Api.Klarna.Webhooks;
 
 /// <summary>
 /// Reads a webhook. The event type decides where the <c>payload</c> goes: the events of
-/// <see cref="KlarnaDisputeEvents"/> fill <see cref="KlarnaWebhook.Dispute"/>, every other event fills
+/// <see cref="KlarnaDisputeEvents"/> fill <see cref="KlarnaWebhook.Dispute"/>, the events of
+/// <see cref="KlarnaPaymentRequestEvents"/> fill <see cref="KlarnaWebhook.PaymentRequest"/>, every other event fills
 /// <see cref="KlarnaWebhook.Other"/>.
 /// </summary>
 internal sealed class KlarnaWebhookConverter : JsonConverter<KlarnaWebhook>
@@ -25,6 +26,8 @@ internal sealed class KlarnaWebhookConverter : JsonConverter<KlarnaWebhook>
 
 		if (result.Metadata?.EventType?.StartsWith("payment.dispute.", StringComparison.Ordinal) == true)
 			result.Dispute = payload.ToObject<PaymentDisputeBody>(serializer);
+		else if (result.Metadata?.EventType?.StartsWith("payment.request.", StringComparison.Ordinal) == true)
+			result.PaymentRequest = payload.ToObject<PaymentRequestEvent>(serializer);
 		else
 			result.Other = payload.ToObject<Dictionary<string, dynamic>>(serializer);
 		return result;

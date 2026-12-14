@@ -9,7 +9,9 @@ namespace PaymentProviders.Api.Klarna.IntegrationTests;
 /// <list type="bullet">
 /// <item><c>KLARNA_API_KEY</c> [<c>apiKey</c>] - the API key (password) of the playground credentials.</item>
 /// <item><c>KLARNA_USERNAME</c> [<c>username</c>] - the username (UID) of the credentials; optional.</item>
-/// <item><c>KLARNA_WEBHOOK_CHANNEL</c> [<c>webhookChannel</c>] - the inbox channel Klarna was told to send dispute webhooks to; optional.</item>
+/// <item><c>KLARNA_WEBHOOK_CHANNEL</c> [<c>webhookChannel</c>] - the inbox channel the registered webhook delivers to; optional.</item>
+/// <item><c>KLARNA_WEBHOOK_SIGNING_KEY_ID</c> [<c>webhookSigningKeyId</c>] - the signing key of the registered webhook; optional.</item>
+/// <item><c>KLARNA_WEBHOOK_SECRET</c> [<c>webhookSecret</c>] - the secret of that signing key; optional.</item>
 /// </list>
 /// </summary>
 public static class KlarnaTestConfig
@@ -19,6 +21,10 @@ public static class KlarnaTestConfig
 	public static string? Username => Read("KLARNA_USERNAME", "username");
 
 	public static string? WebhookChannel => Read("KLARNA_WEBHOOK_CHANNEL", "webhookChannel");
+
+	public static string? WebhookSigningKeyId => Read("KLARNA_WEBHOOK_SIGNING_KEY_ID", "webhookSigningKeyId");
+
+	public static string? WebhookSecret => Read("KLARNA_WEBHOOK_SECRET", "webhookSecret");
 
 	public static bool IsComplete => ApiKey != null;
 

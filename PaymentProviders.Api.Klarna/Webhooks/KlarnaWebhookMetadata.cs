@@ -5,7 +5,7 @@ namespace PaymentProviders.Api.Klarna.Webhooks;
 /// <summary>What a webhook is about.</summary>
 public class KlarnaWebhookMetadata
 {
-	/// <summary>One of <see cref="KlarnaDisputeEvents"/>.</summary>
+	/// <summary>One of <see cref="KlarnaDisputeEvents"/> or <see cref="KlarnaPaymentRequestEvents"/>.</summary>
 	[JsonProperty("event_type")]
 	public string? EventType { get; set; }
 
@@ -23,6 +23,17 @@ public class KlarnaWebhookMetadata
 
 	[JsonProperty("merchant_id")]
 	public string? MerchantId { get; set; }
+
+	/// <summary>The account the event is about.</summary>
+	[JsonProperty("subject_account_id")]
+	public string? SubjectAccountId { get; set; }
+
+	/// <summary>The account the webhook belongs to.</summary>
+	[JsonProperty("recipient_account_id")]
+	public string? RecipientAccountId { get; set; }
+
+	[JsonProperty("product_instance_id")]
+	public string? ProductInstanceId { get; set; }
 
 	/// <summary>Whether the event comes from the production system.</summary>
 	[JsonProperty("live")]

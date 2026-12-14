@@ -24,21 +24,31 @@ public sealed partial class KlarnaApiClient
 
 		var transportHandler = innerHandler ?? new HttpClientHandler();
 		var handler = logger != null ? new HttpLoggingHandler(logger, transportHandler) : transportHandler;
-		var httpClient = new HttpClient(handler) { BaseAddress = Address(settings.Environment, settings.Region) };
-		httpClient.DefaultRequestHeaders.UserAgent.Add(new System.Net.Http.Headers.ProductInfoHeaderValue("PaymentProviders.Api.Klarna", typeof(KlarnaApiClient).Assembly.GetName().Version?.ToString(3)));
 		var credentials = string.IsNullOrWhiteSpace(settings.Username)
 			? settings.ApiKey
 			: Convert.ToBase64String(Encoding.UTF8.GetBytes($"{settings.Username}:{settings.ApiKey}"));
-		httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", credentials);
-		if (settings.Timeout != null)
-			httpClient.Timeout = settings.Timeout.Value;
 
-		CreateServices(new KlarnaTransport(settings, _ => httpClient));
+		HttpClient Build(Uri address)
+		{
+			var httpClient = new HttpClient(handler, disposeHandler: false) { BaseAddress = address };
+			httpClient.DefaultRequestHeaders.UserAgent.Add(new System.Net.Http.Headers.ProductInfoHeaderValue("PaymentProviders.Api.Klarna", typeof(KlarnaApiClient).Assembly.GetName().Version?.ToString(3)));
+			httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", credentials);
+			if (settings.Timeout != null)
+				httpClient.Timeout = settings.Timeout.Value;
+			return httpClient;
+		}
+
+		var regional = Build(Address(settings.Environment, settings.Region));
+		var notifications = Build(NotificationsAddress(settings.Environment));
+		CreateServices(new KlarnaTransport(settings, name => name == KlarnaTransport.NotificationsClient ? notifications : regional));
 	}
 
 	/// <summary>Creates a client for the playground or the production system of one region.</summary>
 	public static KlarnaApiClient Create(string apiKey, KlarnaEnvironment environment = KlarnaEnvironment.Playground, KlarnaRegion region = KlarnaRegion.Europe) =>
 		new(new KlarnaApiSettings { ApiKey = apiKey, Environment = environment, Region = region });
+
+	private static Uri NotificationsAddress(KlarnaEnvironment environment) =>
+		new(environment == KlarnaEnvironment.Live ? "https://api-global.klarna.com" : "https://api-global.test.klarna.com");
 
 	private static Uri Address(KlarnaEnvironment environment, KlarnaRegion region)
 	{

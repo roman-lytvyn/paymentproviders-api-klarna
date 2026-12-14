@@ -27,6 +27,8 @@ public sealed partial class KlarnaApiClient
 
     public MerchantCardsService MerchantCards { get; private set; } = null!;
 
+    public NotificationsService Notifications { get; private set; } = null!;
+
     private void CreateServices(KlarnaTransport transport)
     {
         Sessions = new SessionsService(transport);
@@ -40,5 +42,6 @@ public sealed partial class KlarnaApiClient
         Transactions = new TransactionsService(transport);
         HostedPaymentPages = new HostedPaymentPagesService(transport);
         MerchantCards = new MerchantCardsService(transport);
+        Notifications = new NotificationsService(transport);
     }
 }

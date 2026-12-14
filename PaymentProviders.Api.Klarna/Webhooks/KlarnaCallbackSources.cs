@@ -3,8 +3,9 @@ using System.Net;
 namespace PaymentProviders.Api.Klarna.Webhooks;
 
 /// <summary>
-/// The addresses Klarna documents as the origin of its callbacks. Klarna documents no signature, so check the sender
-/// address and read the state of what a callback names through the API before acting on it.
+/// The addresses Klarna documents as the origin of its callbacks. Callbacks without a signature carry nothing else to
+/// check, so check the sender address and read the state of what a callback names through the API before acting on it.
+/// Webhooks registered through the Notifications API are signed, see <see cref="KlarnaWebhookSignature"/>.
 /// </summary>
 public static class KlarnaCallbackSources
 {

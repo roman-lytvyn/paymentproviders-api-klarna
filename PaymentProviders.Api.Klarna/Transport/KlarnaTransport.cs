@@ -23,7 +23,9 @@ internal sealed partial class KlarnaTransport
 	{
 		_settings = settings;
 		_client = client;
-		CreateApis(client, new RefitSettings { ContentSerializer = new NewtonsoftJsonContentSerializer(JsonSettings) });
+		var refitSettings = new RefitSettings { ContentSerializer = new NewtonsoftJsonContentSerializer(JsonSettings) };
+		CreateApis(client, refitSettings);
+		CreateNotificationsApi(client, refitSettings);
 	}
 
 	public async Task<KlarnaResponse<T>> SendAsync<T>(Task<ApiResponse<T>> call)

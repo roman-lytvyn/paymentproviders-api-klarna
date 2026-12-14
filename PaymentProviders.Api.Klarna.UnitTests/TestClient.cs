@@ -8,6 +8,6 @@ public static class TestClient
 	public static void AssertSignedIn(HttpRequestMessage request)
 	{
 		Assert.That(request.Headers.Authorization!.ToString(), Is.EqualTo("Basic klarna_test_api_sample"));
-		Assert.That(request.RequestUri!.Host, Is.EqualTo("api.playground.klarna.com"));
+		Assert.That(request.RequestUri!.Host, Is.AnyOf("api.playground.klarna.com", "api-global.test.klarna.com"));
 	}
 }
