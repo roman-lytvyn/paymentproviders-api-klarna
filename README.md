@@ -22,7 +22,10 @@ dotnet add package PaymentProviders.Api.Klarna
 
 ## Quick start
 
-Create an API key in the Klarna portal, then create a payment session.
+1. Sign in to the [Klarna Portal](https://portal.klarna.com/) and switch to the playground for tests.
+2. Open Settings > Klarna API credentials and generate a key. The Portal shows the API key (`klarna_test_api_...` or
+   `klarna_live_api_...`) and, for some accounts, a username.
+3. Create a payment session:
 
 ```csharp
 using PaymentProviders.Api.Klarna;
