@@ -1,24 +1,16 @@
-using System.Net.Http.Headers;
+using Refit;
 
 namespace PaymentProviders.Api.Klarna.Transport;
 
 internal sealed partial class KlarnaTransport
 {
-	/// <summary>Sends a file, optionally under another name.</summary>
-	public Task<KlarnaResponse<T>> UploadAsync<T>(string path, KlarnaFile file, string? name,
-		KlarnaRequestOptions? requestOptions, CancellationToken cancellationToken)
+	/// <summary>The part of a multipart request that carries a file.</summary>
+	public static StreamPart Part(KlarnaFile file)
 	{
 		if (file == null)
 			throw new ArgumentNullException(nameof(file));
 
-		var part = new StreamContent(file.Content);
-		part.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType ?? MediaType(file.FileName));
-		var form = new MultipartFormDataContent { { part, "file", file.FileName } };
-		if (name != null)
-			form.Add(new StringContent(name), "filename");
-
-		var message = new HttpRequestMessage(HttpMethod.Post, path) { Content = form };
-		return SendRequestAsync<T>("default", message, requestOptions, cancellationToken);
+		return new StreamPart(file.Content, file.FileName, file.ContentType ?? MediaType(file.FileName));
 	}
 
 	private static string MediaType(string fileName) => Path.GetExtension(fileName).ToLowerInvariant() switch

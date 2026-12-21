@@ -32,4 +32,8 @@ internal interface IKlarnaDisputesApi
 
     [Get("/v4/payment/disputes/{paymentDisputeId}/attachments/{paymentDisputeAttachmentId}/download")]
     Task<ApiResponse<HttpContent>> GetAttachment(string paymentDisputeId, string paymentDisputeAttachmentId, [HeaderCollection] IDictionary<string, string> headers, CancellationToken cancellationToken);
+
+    [Multipart]
+    [Post("/v4/payment/disputes/{paymentDisputeId}/attachments")]
+    Task<ApiResponse<PaymentDisputeNewAttachmentResponse>> UploadAttachment(string paymentDisputeId, [AliasAs("file")] StreamPart file, [AliasAs("filename")] string? fileName, [HeaderCollection] IDictionary<string, string> headers, CancellationToken cancellationToken);
 }

@@ -22,4 +22,10 @@ internal interface IKlarnaMerchantCardsApi
 
     [Post("/merchantcard/v3/orders/{orderId}/cancel-request")]
     Task<ApiResponse<CancelOrderRequestStatusCancelled>> RequestCancellation(string orderId, [HeaderCollection] IDictionary<string, string> headers, CancellationToken cancellationToken);
+
+    [Get("/merchantcard/v3/settlements/{settlementId}")]
+    Task<ApiResponse<SettlementResponse>> GetSettlement(string settlementId, [Header("KeyId")] string keyId, [HeaderCollection] IDictionary<string, string> headers, CancellationToken cancellationToken);
+
+    [Get("/merchantcard/v3/settlements/order/{orderId}")]
+    Task<ApiResponse<SettlementResponse>> GetSettlementByOrder(string orderId, [Header("KeyId")] string keyId, [HeaderCollection] IDictionary<string, string> headers, CancellationToken cancellationToken);
 }

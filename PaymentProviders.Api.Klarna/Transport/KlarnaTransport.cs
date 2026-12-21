@@ -17,12 +17,9 @@ internal sealed partial class KlarnaTransport
 
 	private readonly KlarnaApiSettings _settings;
 
-	private readonly Func<string, HttpClient> _client;
-
 	public KlarnaTransport(KlarnaApiSettings settings, Func<string, HttpClient> client)
 	{
 		_settings = settings;
-		_client = client;
 		var refitSettings = new RefitSettings { ContentSerializer = new NewtonsoftJsonContentSerializer(JsonSettings) };
 		CreateApis(client, refitSettings);
 		CreateNotificationsApi(client, refitSettings);
@@ -67,43 +64,6 @@ internal sealed partial class KlarnaTransport
 
 		return result;
 	}
-
-	/// <summary>Sends a request built by hand to the address named <paramref name="baseName"/> and reads the JSON answer.</summary>
-	public async Task<KlarnaResponse<T>> SendRequestAsync<T>(string baseName, HttpRequestMessage request, KlarnaRequestOptions? requestOptions, CancellationToken cancellationToken)
-	{
-		using (request)
-		{
-			// A header the request already carries is kept.
-			foreach (var header in Headers(requestOptions).Where(header => !request.Headers.Contains(header.Key)))
-				request.Headers.TryAddWithoutValidation(header.Key, header.Value);
-
-			var client = _client(baseName);
-			request.RequestUri = new Uri(client.BaseAddress!.AbsoluteUri.TrimEnd('/') + "/" + request.RequestUri!.OriginalString.TrimStart('/'));
-			using var response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
-			var body = response.Content == null ? "" : await response.Content.ReadAsStringAsync().ConfigureAwait(false);
-
-			var result = Start<KlarnaResponse<T>>(response.StatusCode, response.Headers);
-			if (!response.IsSuccessStatusCode)
-			{
-				Fail(result, body);
-				return result;
-			}
-
-			try
-			{
-				result.Value = JsonConvert.DeserializeObject<T>(body, JsonSettings);
-			}
-			catch (JsonException ex)
-			{
-				result.Error = Unreadable(ex.Message);
-			}
-
-			return result;
-		}
-	}
-
-	public static StringContent Json(object value) =>
-		new(JsonConvert.SerializeObject(value, JsonSettings), Encoding.UTF8, "application/json");
 
 	private static TResponse Start<TResponse>(HttpStatusCode status, HttpResponseHeaders headers) where TResponse : KlarnaResponse, new()
 	{
