@@ -33,6 +33,7 @@ public class SessionRead
     [JsonProperty("expires_at")]
     public string? ExpiresAt { get; set; }
 
+    /// <seealso cref="KlarnaLocales"/>
     [JsonProperty("locale")]
     public string? Locale { get; set; }
 
@@ -63,9 +64,11 @@ public class SessionRead
     [JsonProperty("payment_method_categories")]
     public List<PaymentMethodCategory>? PaymentMethodCategories { get; set; }
 
+    /// <seealso cref="KlarnaCountries"/>
     [JsonProperty("purchase_country")]
     public string? PurchaseCountry { get; set; }
 
+    /// <seealso cref="KlarnaCurrencies"/>
     [JsonProperty("purchase_currency")]
     public string? PurchaseCurrency { get; set; }
 

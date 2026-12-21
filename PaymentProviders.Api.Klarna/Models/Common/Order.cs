@@ -7,6 +7,7 @@ public class Order
     [JsonProperty("authorized_payment_method")]
     public AuthorizedPaymentMethod? AuthorizedPaymentMethod { get; set; }
 
+    /// <seealso cref="OrderFraudStatus"/>
     [JsonProperty("fraud_status")]
     public string? FraudStatus { get; set; }
 

@@ -11,7 +11,7 @@ public class PaymentRequestEvent
 	[JsonProperty("payment_request_reference")]
 	public string? PaymentRequestReference { get; set; }
 
-	/// <summary>For example <c>SUBMITTED</c>, <c>IN_PROGRESS</c>, <c>COMPLETED</c>, <c>CANCELED</c>, <c>EXPIRED</c> or <c>DECLINED</c>.</summary>
+	/// <summary>One of <see cref="PaymentRequestState"/>.</summary>
 	[JsonProperty("state")]
 	public string? State { get; set; }
 

@@ -44,6 +44,7 @@ public class Transaction
     [JsonProperty("currency_code")]
     public string? CurrencyCode { get; set; }
 
+    /// <seealso cref="KlarnaCountries"/>
     [JsonProperty("purchase_country")]
     public string? PurchaseCountry { get; set; }
 

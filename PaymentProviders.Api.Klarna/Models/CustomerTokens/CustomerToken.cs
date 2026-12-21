@@ -13,6 +13,7 @@ public class CustomerToken
     [JsonProperty("payment_method_type")]
     public string? PaymentMethodType { get; set; }
 
+    /// <seealso cref="CustomerTokenStatus"/>
     [JsonProperty("status")]
     public string? Status { get; set; }
 }

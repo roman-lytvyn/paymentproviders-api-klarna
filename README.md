@@ -35,8 +35,8 @@ var klarna = KlarnaApiClient.Create(apiKey);
 
 var session = await klarna.Sessions.CreateAsync(new SessionCreate
 {
-    PurchaseCountry = "SE",
-    PurchaseCurrency = "SEK",
+    PurchaseCountry = KlarnaCountries.Se,
+    PurchaseCurrency = KlarnaCurrencies.Sek,
     Intent = SessionCreateIntent.Buy,
     OrderAmount = 50000,
     OrderLines = new List<OrderLine>
@@ -48,6 +48,8 @@ var session = await klarna.Sessions.CreateAsync(new SessionCreate
 if (session.IsSuccess)
     Console.WriteLine(session.Value!.ClientToken);
 ```
+
+Fixed values such as currencies, countries, locales, statuses and states are available as constants, for example `KlarnaCurrencies`, `KlarnaCountries`, `KlarnaLocales`, `SessionIntent` and `MerchantOrderDtoStatus`.
 
 The client token is what your page passes to Klarna to show the payment method.
 
@@ -73,8 +75,8 @@ After the customer authorizes the payment, your page receives an authorization t
 ```csharp
 var order = await klarna.Authorizations.CreateOrderAsync(authorizationToken, new CreateOrderRequest
 {
-    PurchaseCountry = "SE",
-    PurchaseCurrency = "SEK",
+    PurchaseCountry = KlarnaCountries.Se,
+    PurchaseCurrency = KlarnaCurrencies.Sek,
     OrderAmount = 50000,
     OrderLines = new List<OrderLine>
     {

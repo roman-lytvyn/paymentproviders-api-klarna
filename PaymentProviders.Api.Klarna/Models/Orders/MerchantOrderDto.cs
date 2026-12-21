@@ -23,6 +23,7 @@ public class MerchantOrderDto
     [JsonProperty("expires_at")]
     public string? ExpiresAt { get; set; }
 
+    /// <seealso cref="OrderFraudStatus"/>
     [JsonProperty("fraud_status")]
     public string? FraudStatus { get; set; }
 
@@ -32,6 +33,7 @@ public class MerchantOrderDto
     [JsonProperty("klarna_reference")]
     public string? KlarnaReference { get; set; }
 
+    /// <seealso cref="KlarnaLocales"/>
     [JsonProperty("locale")]
     public string? Locale { get; set; }
 
@@ -56,9 +58,11 @@ public class MerchantOrderDto
     [JsonProperty("original_order_amount")]
     public long? OriginalOrderAmount { get; set; }
 
+    /// <seealso cref="KlarnaCountries"/>
     [JsonProperty("purchase_country")]
     public string? PurchaseCountry { get; set; }
 
+    /// <seealso cref="KlarnaCurrencies"/>
     [JsonProperty("purchase_currency")]
     public string? PurchaseCurrency { get; set; }
 

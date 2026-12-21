@@ -32,6 +32,7 @@ public class CustomerTokenOrder
     [JsonProperty("order_tax_amount")]
     public long? OrderTaxAmount { get; set; }
 
+    /// <seealso cref="KlarnaCurrencies"/>
     [JsonProperty("purchase_currency")]
     public string? PurchaseCurrency { get; set; }
 
