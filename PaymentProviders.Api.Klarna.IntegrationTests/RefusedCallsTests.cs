@@ -49,12 +49,15 @@ public class RefusedCallsTests : TestsBase
 		yield return Case("Disputes_Respond", async api => await api.Disputes.RespondAsync(Unknown, new PaymentDisputeRespondToEvidenceRequestPayload()));
 		yield return Case("Disputes_Appeal", async api => await api.Disputes.AppealAsync(Unknown, new DisputesAppealRequest()));
 		yield return Case("Disputes_GetAttachment", async api => await api.Disputes.GetAttachmentAsync(Unknown, Unknown));
+		yield return Case("Disputes_UploadAttachment", async api => await api.Disputes.UploadAttachmentAsync(Unknown, new KlarnaFile(new MemoryStream(new byte[] { 1, 2, 3 }), "proof.pdf")));
 
 		yield return Case("HostedPaymentPages_Distribute", async api => await api.HostedPaymentPages.DistributeAsync(Unknown, new DistributionRequestV1()));
 
 		yield return Case("MerchantCards_CreatePromise", async api => await api.MerchantCards.CreatePromiseAsync(new PromiseRequest()));
 		yield return Case("MerchantCards_GetPromise", async api => await api.MerchantCards.GetPromiseAsync(Unknown));
 		yield return Case("MerchantCards_SettlePromise", async api => await api.MerchantCards.SettlePromiseAsync(new SettlementRequest()));
+		yield return Case("MerchantCards_GetSettlement", async api => await api.MerchantCards.GetSettlementAsync(Unknown, "key-1"));
+		yield return Case("MerchantCards_GetSettlementByOrder", async api => await api.MerchantCards.GetSettlementByOrderAsync(Unknown, "key-1"));
 		yield return Case("MerchantCards_GetCancellation", async api => await api.MerchantCards.GetCancellationAsync(Unknown));
 		yield return Case("MerchantCards_RequestCancellation", async api => await api.MerchantCards.RequestCancellationAsync(Unknown));
 

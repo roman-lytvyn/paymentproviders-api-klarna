@@ -48,6 +48,7 @@ public static class SandboxLimits
 			"POST /v4/payment/disputes/{paymentDisputeId}/accept-loss",
 			"POST /v4/payment/disputes/{paymentDisputeId}/represent",
 			"POST /v4/payment/disputes/{paymentDisputeId}/appeal",
+			"POST /v4/payment/disputes/{paymentDisputeId}/attachments",
 			"GET /v4/payment/disputes/{paymentDisputeId}/attachments/{paymentDisputeAttachmentId}/download");
 
 		Add(reasons, "Klarna answers 400 until a buyer opened the hosted page and approved the purchase, which no call can do.",
@@ -57,6 +58,8 @@ public static class SandboxLimits
 			"POST /merchantcard/v3/promises",
 			"GET /merchantcard/v3/promises/{promiseId}",
 			"POST /merchantcard/v3/settlements",
+			"GET /merchantcard/v3/settlements/{settlementId}",
+			"GET /merchantcard/v3/settlements/order/{orderId}",
 			"GET /merchantcard/v3/orders/{orderId}/cancel-request",
 			"POST /merchantcard/v3/orders/{orderId}/cancel-request");
 
