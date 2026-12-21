@@ -167,8 +167,48 @@ public class NotificationsTests
 			"\"payload\":{\"payment_request_id\":\"request-1\",\"state\":\"SUBMITTED\",\"updated_fields\":{\"currency\":\"EUR\"},\"previous_fields\":{\"currency\":\"USD\"}}}");
 
 		Assert.That(webhook!.Dispute, Is.Null);
-		Assert.That(webhook.Other, Is.Null);
-		Assert.That((string?)webhook.PaymentRequest!.UpdatedFields!["currency"], Is.EqualTo("EUR"));
-		Assert.That((string?)webhook.PaymentRequest.PreviousFields!["currency"], Is.EqualTo("USD"));
+		Assert.That(webhook.PaymentRequest!.UpdatedFields!.Currency, Is.EqualTo("EUR"));
+		Assert.That(webhook.PaymentRequest.PreviousFields!.Currency, Is.EqualTo("USD"));
+	}
+
+	[Test]
+	public void Payment_request_update_reads_the_nested_purchase_data()
+	{
+		var webhook = KlarnaWebhookReader.Parse(
+			"{\"metadata\":{\"event_type\":\"payment.request.updated\"}," +
+			"\"payload\":{\"updated_fields\":{\"amount\":2100,\"supplementary_purchase_data\":{\"customer\":{\"address\":{\"city\":\"Columbus\"}," +
+			"\"customer_accounts\":[{\"account_identifier\":\"acc-1\",\"last_login\":{\"login_method\":\"SMS_BY_OTP\"}}]}," +
+			"\"line_items\":[{\"name\":\"Pen\",\"quantity\":2,\"unit_price\":1000}]}}}}");
+
+		var fields = webhook!.PaymentRequest!.UpdatedFields!;
+		Assert.That(fields.Amount, Is.EqualTo(2100));
+		var data = fields.SupplementaryPurchaseData!;
+		Assert.That(data.Customer!.Address!.City, Is.EqualTo("Columbus"));
+		Assert.That(data.Customer.CustomerAccounts![0].LastLogin!.LoginMethod, Is.EqualTo("SMS_BY_OTP"));
+		Assert.That(data.LineItems![0].UnitPrice, Is.EqualTo(1000));
+	}
+
+	[Test]
+	public void Settlement_payout_is_read_into_its_own_model()
+	{
+		var webhook = KlarnaWebhookReader.Parse(
+			"{\"metadata\":{\"event_type\":\"settlement.payout.failed\"}," +
+			"\"payload\":{\"settlement_id\":\"s-1\",\"settlement_amount\":105300300,\"payout_details\":{\"payout_id\":\"p-1\"},\"status_reason\":\"rejected\"}}");
+
+		Assert.That(webhook!.PaymentRequest, Is.Null);
+		Assert.That(webhook.Settlement!.SettlementAmount, Is.EqualTo(105300300));
+		Assert.That(webhook.Settlement.PayoutDetails!.PayoutId, Is.EqualTo("p-1"));
+		Assert.That(webhook.Settlement.StatusReason, Is.EqualTo("rejected"));
+	}
+
+	[Test]
+	public void Unknown_event_type_leaves_every_payload_empty()
+	{
+		var webhook = KlarnaWebhookReader.Parse("{\"metadata\":{\"event_type\":\"something.new\"},\"payload\":{\"a\":1}}");
+
+		Assert.That(webhook!.Metadata!.EventType, Is.EqualTo("something.new"));
+		Assert.That(webhook.Dispute, Is.Null);
+		Assert.That(webhook.PaymentRequest, Is.Null);
+		Assert.That(webhook.Settlement, Is.Null);
 	}
 }

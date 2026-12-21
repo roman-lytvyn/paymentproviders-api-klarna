@@ -86,8 +86,19 @@ public class WebhookDeliveryTests : TestsBase
 			Assert.That(received.PaymentRequest.Currency, Is.Not.Null.And.Not.Empty);
 		}
 		if (eventType == KlarnaPaymentRequestEvents.Updated)
-			Assert.That(received.PaymentRequest.UpdatedFields, Is.Not.Null.And.Not.Empty);
+			{
+			Assert.That(received.PaymentRequest.UpdatedFields!.Currency, Is.Not.Null.And.Not.Empty);
+			Assert.That(received.PaymentRequest.UpdatedFields.SupplementaryPurchaseData!.Customer, Is.Not.Null);
+			Assert.That(received.PaymentRequest.PreviousFields, Is.Not.Null);
+		}
 	}
+
+	private static int PayloadsSet(KlarnaWebhook webhook) => new object?[]
+	{
+		webhook.Dispute, webhook.PaymentRequest, webhook.PartnerAccountState, webhook.PartnerAccountChange, webhook.CustomerTokenRevoked,
+		webhook.IdentityRequest, webhook.PaymentTransactionState, webhook.PaymentTransactionCaptured, webhook.PaymentTransactionChargeback,
+		webhook.PaymentTransactionRefunded, webhook.PaymentFunding, webhook.Settlement, webhook.ComplianceDecision, webhook.CustomerProtection
+	}.Count(p => p != null);
 
 	[Test]
 	public async Task EveryEventType_IsSimulatedSignedAndRead()
@@ -121,12 +132,35 @@ public class WebhookDeliveryTests : TestsBase
 					Assert.That(received.Metadata.EventVersion, Is.EqualTo(NotificationWebhookEventVersion.V2), eventType);
 					Assert.That(received.Metadata.OccurredAt, Is.Not.Null.And.Not.Empty, eventType);
 
+					Assert.That(PayloadsSet(received), Is.EqualTo(1), eventType);
 					if (eventType.StartsWith("payment.request.", StringComparison.Ordinal))
 						Assert.That(received.PaymentRequest?.PaymentRequestId, Is.Not.Null.And.Not.Empty, eventType);
 					else if (eventType.StartsWith("payment.dispute.", StringComparison.Ordinal))
 						Assert.That(received.Dispute, Is.Not.Null, eventType);
-					else
-						Assert.That(received.Other, Is.Not.Null.And.Not.Empty, eventType);
+					else if (eventType.StartsWith("settlement.", StringComparison.Ordinal))
+						Assert.That(received.Settlement?.SettlementId, Is.Not.Null.And.Not.Empty, eventType);
+					else if (eventType == "payment.transaction.captured")
+						Assert.That(received.PaymentTransactionCaptured?.CaptureAmount, Is.GreaterThan(0), eventType);
+					else if (eventType == "payment.transaction.refunded")
+						Assert.That(received.PaymentTransactionRefunded?.RefundAmount, Is.GreaterThan(0), eventType);
+					else if (eventType == "payment.transaction.chargeback")
+						Assert.That(received.PaymentTransactionChargeback?.ChargebackAmount, Is.GreaterThan(0), eventType);
+					else if (eventType.StartsWith("payment.transaction.state-change.", StringComparison.Ordinal))
+						Assert.That(received.PaymentTransactionState?.State, Is.Not.Null.And.Not.Empty, eventType);
+					else if (eventType.StartsWith("payment.funding.", StringComparison.Ordinal))
+						Assert.That(received.PaymentFunding?.PaymentFunding?.State, Is.Not.Null.And.Not.Empty, eventType);
+					else if (eventType.StartsWith("identity.request.", StringComparison.Ordinal))
+						Assert.That(received.IdentityRequest?.IdentityRequestId, Is.Not.Null.And.Not.Empty, eventType);
+					else if (eventType.StartsWith("identity.customer-token.", StringComparison.Ordinal))
+						Assert.That(received.CustomerTokenRevoked?.CustomerToken, Is.Not.Null.And.Not.Empty, eventType);
+					else if (eventType.StartsWith("partner.account.state-change.", StringComparison.Ordinal))
+						Assert.That(received.PartnerAccountState?.State, Is.Not.Null.And.Not.Empty, eventType);
+					else if (eventType.StartsWith("partner.account.change.", StringComparison.Ordinal))
+						Assert.That(received.PartnerAccountChange?.Changes, Is.Not.Null.And.Not.Empty, eventType);
+					else if (eventType.StartsWith("partner.compliance.decision.", StringComparison.Ordinal))
+						Assert.That(received.ComplianceDecision?.DecisionId, Is.Not.Null.And.Not.Empty, eventType);
+					else if (eventType.StartsWith("partner.risk.", StringComparison.Ordinal))
+						Assert.That(received.CustomerProtection?.State?.CustomerProtectionLevel, Is.Not.Null.And.Not.Empty, eventType);
 				}
 			}
 			finally

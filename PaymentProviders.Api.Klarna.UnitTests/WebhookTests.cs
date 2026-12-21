@@ -35,7 +35,7 @@ public class WebhookTests
 		Assert.That(webhook.Metadata.Live, Is.False);
 		Assert.That(webhook.Dispute!.PaymentDisputeId, Is.EqualTo("dispute-1"));
 		Assert.That(webhook.Dispute.State, Is.EqualTo(PaymentDisputeState.Initiated));
-		Assert.That(webhook.Other, Is.Null);
+		Assert.That(webhook.PaymentRequest, Is.Null);
 	}
 
 	[TestCase(null)]
@@ -47,11 +47,12 @@ public class WebhookTests
 		Assert.That(KlarnaWebhookReader.Parse(body), Is.Null);
 
 	[Test]
-	public void Other_events_keep_their_payload()
+	public void Unknown_events_keep_the_metadata_only()
 	{
 		var webhook = KlarnaWebhookReader.Parse("{\"metadata\":{\"event_type\":\"order.updated\"},\"payload\":{\"id\":\"order-1\"}}");
 
-		Assert.That(webhook!.Dispute, Is.Null);
-		Assert.That((string?)webhook.Other!["id"], Is.EqualTo("order-1"));
+		Assert.That(webhook!.Metadata!.EventType, Is.EqualTo("order.updated"));
+		Assert.That(webhook.Dispute, Is.Null);
+		Assert.That(webhook.PaymentRequest, Is.Null);
 	}
 }

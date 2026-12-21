@@ -42,9 +42,9 @@ public class PaymentRequestEvent
 
 	/// <summary>Set by <c>payment.request.updated</c>: the new values of the fields that changed.</summary>
 	[JsonProperty("updated_fields")]
-	public Dictionary<string, dynamic>? UpdatedFields { get; set; }
+	public PaymentRequestFields? UpdatedFields { get; set; }
 
 	/// <summary>Set by <c>payment.request.updated</c>: the values the changed fields had before.</summary>
 	[JsonProperty("previous_fields")]
-	public Dictionary<string, dynamic>? PreviousFields { get; set; }
+	public PaymentRequestFields? PreviousFields { get; set; }
 }
